@@ -217,7 +217,7 @@ const categories = [
   ...menu.map((group) => ({ id: slug(group.category), name: group.category })),
   ...previousCategories.map((name) => ({ id: slug(name), name })),
 ];
-const products = [
+const products: { id: string; name: string; price: number; categoryId: string; category: string; description?: string; parcelCharge?: number }[] = [
   ...menu.flatMap((group) =>
     group.items.map((item) => ({
       id: `${slug(group.category)}-${slug(item.name)}`,
