@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EPIC Snacks Admin</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <section id="gate" class="gate">
+    <form id="login-form" class="gate-card">
+      <div class="mark">E</div>
+      <h1>EPIC Snacks</h1>
+      <p>Admin sign in. Cashier accounts stay on the counter.</p>
+      <label>Username
+        <input id="email" type="text" autocomplete="username" required />
+      </label>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required />
+      </label>
+      <p id="login-error" class="error" hidden></p>
+      <button id="login-button" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="side">
+      <div class="brand">
+        <div class="mark">E</div>
+        <div>
+          <strong>EPIC Snacks</strong>
+          <span>Back office</span>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <button id="sign-out" type="button" class="quiet">Sign out</button>
+    </aside>
+    <main>
+      <header class="top">
+        <div>
+          <p id="crumb" class="crumb">Today</p>
+          <h2 id="title">Dashboard</h2>
+        </div>
+        <p id="who" class="who"></p>
+      </header>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <dialog id="editor">
+    <form id="editor-form" method="dialog">
+      <h3 id="editor-title">Edit</h3>
+      <div id="editor-fields"></div>
+      <p id="editor-error" class="error" hidden></p>
+      <div class="editor-actions">
+        <button type="button" id="editor-cancel" class="quiet">Cancel</button>
+        <button type="submit" id="editor-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bill-view">
+    <div id="bill-sheet"></div>
+    <div class="editor-actions">
+      <button type="button" id="bill-close" class="quiet">Close</button>
+    </div>
+  </dialog>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
