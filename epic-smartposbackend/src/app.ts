@@ -30,7 +30,7 @@ function health(_req: express.Request, res: express.Response) {
 export function createApp() {
   const app = express();
   const production = env.NODE_ENV === "production";
-  const adminDir = path.join(process.cwd(), "admin", "public");
+  const adminDir = path.join(process.cwd(), "public", "admin");
   app.disable("x-powered-by");
   app.use(helmet({
     contentSecurityPolicy: production ? undefined : false,
