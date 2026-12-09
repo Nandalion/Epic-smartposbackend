@@ -5,11 +5,13 @@ import { z } from "zod";
 
 dotenv.config();
 
+const blankToUndefined = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
+
 const schema = z.object({
-  PORT: z.coerce.number().default(5000),
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  FRONTEND_URL: z.string().default("http://localhost:3000"),
-  AUTH_DISABLED: z.enum(["true", "false"]).default("false"),
+  PORT: z.preprocess(blankToUndefined, z.coerce.number().default(5000)),
+  NODE_ENV: z.preprocess(blankToUndefined, z.enum(["development", "test", "production"]).default("development")),
+  FRONTEND_URL: z.preprocess(blankToUndefined, z.string().default("http://localhost:3000")),
+  AUTH_DISABLED: z.preprocess(blankToUndefined, z.enum(["true", "false"]).default("false")),
   FIREBASE_PROJECT_ID: z.string().default(""),
   FIREBASE_CLIENT_EMAIL: z.string().default(""),
   FIREBASE_PRIVATE_KEY: z.string().default(""),
