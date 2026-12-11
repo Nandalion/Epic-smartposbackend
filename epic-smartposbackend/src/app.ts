@@ -34,6 +34,7 @@ export function createApp() {
   app.disable("x-powered-by");
   app.use(helmet({
     contentSecurityPolicy: production ? undefined : false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
     hsts: production,
   }));
   app.use(cors(corsOptions));
