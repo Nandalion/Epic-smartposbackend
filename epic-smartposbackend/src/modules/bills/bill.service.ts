@@ -86,17 +86,9 @@ async function pricedLines(tx: Transaction, items: BillWrite["items"]): Promise<
   return lines;
 }
 
-function editable(data: DocumentData, uid: string, role: StaffRole) {
+function editable(data: DocumentData, _uid: string, _role: StaffRole) {
   if (data.status === "PAID" || data.status === "CANCELLED") {
     throw new ApiError(409, "A completed bill cannot be changed.");
-  }
-  if (role !== "admin" && data.createdBy !== uid && data.lockedBy !== uid) {
-    throw new ApiError(403, "This bill belongs to another cashier.");
-  }
-  const lockedBy = typeof data.lockedBy === "string" ? data.lockedBy : "";
-  const lockUntil = data.lockExpiresAt instanceof Timestamp ? data.lockExpiresAt.toMillis() : 0;
-  if (lockedBy && lockedBy !== uid && lockUntil > Date.now()) {
-    throw new ApiError(409, "Another cashier is editing this bill.");
   }
 }
 
@@ -270,9 +262,6 @@ export async function resumeBill(id: string, uid: string, role: StaffRole) {
     if (!snap.exists) throw new ApiError(404, "Bill not found.");
     const current = snap.data()!;
     if (current.status !== "HELD" && current.status !== "DRAFT") throw new ApiError(409, "Only a held bill can be restored.");
-    const lockedBy = typeof current.lockedBy === "string" ? current.lockedBy : "";
-    const lockUntil = current.lockExpiresAt instanceof Timestamp ? current.lockExpiresAt.toMillis() : 0;
-    if (lockedBy && lockedBy !== uid && lockUntil > Date.now()) throw new ApiError(409, "Another cashier is editing this bill.");
     const saved = {
       ...current,
       status: "DRAFT",
@@ -293,7 +282,6 @@ export async function releaseHold(id: string, uid: string, role: StaffRole) {
     if (!snap.exists) throw new ApiError(404, "Bill not found.");
     const current = snap.data()!;
     if (current.status !== "HELD") throw new ApiError(409, "This bill is not on hold.");
-    if (role !== "admin" && current.createdBy !== uid) throw new ApiError(403, "You cannot remove another cashier's held bill.");
     tx.delete(ref);
     tx.delete(db().collection("orders").doc(id));
     tx.set(db().collection("auditLogs").doc(), {
@@ -476,7 +464,6 @@ export async function cancelBill(id: string, uid: string, role: StaffRole, versi
     const current = snap.data()!;
     if (Number(current.version) !== version) throw new ApiError(409, "This bill changed on another screen. Reload it and try again.");
     if (current.status === "PAID" && role !== "admin") throw new ApiError(403, "Only an admin can cancel a paid bill.");
-    if (current.status !== "PAID" && role !== "admin" && current.createdBy !== uid) throw new ApiError(403, "You cannot cancel this bill.");
 
     const now = Timestamp.now();
     const payments = (current.payments || []) as BillPayment[];
@@ -509,7 +496,6 @@ export async function markPrint(id: string, uid: string, role: StaffRole, patch:
   const snap = await ref.get();
   if (!snap.exists) throw new ApiError(404, "Bill not found.");
   const current = snap.data()!;
-  if (role !== "admin" && current.createdBy !== uid) throw new ApiError(403, "You cannot update this bill.");
   const now = new Date().toISOString();
   const next: DocumentData = { updatedAt: Timestamp.now() };
   if (patch.billPrintStatus) {
